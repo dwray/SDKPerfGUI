@@ -3,3 +3,6 @@
 .gradle/
 build/
 .DS_Store
+# IDE settings
+.idea/
+*.iml

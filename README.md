@@ -16,7 +16,7 @@ The full guide is in the app: choose Help.
 
 Your browser opens by itself. To finish, choose Quit on the page.
 
-The original Swing version, 1.3, is still here in `src/` and `SDKPerfGUI-1.3.jar`. There is also a [very serious product announcement](docs/announcement.md).
+The original Swing version, 1.3, is on the [`swing-1.3` branch](https://github.com/dwray/SDKPerfGUI/tree/swing-1.3). There is also a [very serious product announcement](docs/announcement.md).
 
 ## Build
 
