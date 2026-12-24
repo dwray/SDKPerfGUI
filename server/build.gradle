@@ -1,0 +1,92 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.2'
+}
+
+// Solace's headline font is licensed, so like SDKPerf it is not in the repository. Without it, headlines use Figtree.
+tasks.named('processResources') {
+    from(rootProject.file('vendor')) {
+        include 'NewSpirit-Medium.woff2'
+        into 'web'
+    }
+}
+
+def clientJar = project(':client').tasks.named('jar')
+def childProperties = {
+    ['sdkperf.lib': rootProject.sdkperfLib.get().asFile.path,
+     'client.jar' : clientJar.get().archiveFile.get().asFile.path]
+}
+
+tasks.named('test') {
+    dependsOn clientJar, rootProject.tasks.named('sdkperfLibs')
+    systemProperties childProperties()
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+    // broker tests: ./gradlew :server:test -Dbroker.host=localhost:55554
+    System.properties.findAll { it.key.toString().startsWith('broker.') }.each { k, v -> systemProperty k.toString(), v }
+}
+
+application {
+    applicationName = 'sdkperfgui'
+    mainClass = 'com.solace.sdkperfgui.server.Main'
+}
+
+tasks.named('run') {
+    description = 'Runs SDKPerf GUI from source.'
+    dependsOn clientJar, rootProject.tasks.named('sdkperfLibs')
+    systemProperties childProperties()
+    // optional: ./gradlew run -Dport=8787 -Dopen.browser=false
+    ['port', 'open.browser'].each { if (System.getProperty(it)) systemProperty it, System.getProperty(it) }
+}
+
+// ./gradlew distZip: runs anywhere that has Java 17 or later
+distributions {
+    main {
+        distributionBaseName = 'sdkperfgui'
+        contents {
+            // Main looks for these next to its own jar
+            into('lib/client') { from clientJar }
+            into('lib/sdkperf') { from rootProject.tasks.named('sdkperfLibs') }
+        }
+    }
+}
+tasks.named('distTar') { enabled = false }
+
+// ./gradlew dmg: a Mac app with its own Java, for the kind of Mac it is built on
+tasks.register('macApp', Exec) {
+    description = 'Builds SDKPerf GUI.app.'
+    def input = tasks.named('installDist').map { new File(it.destinationDir, 'lib') }
+    def output = layout.buildDirectory.dir('mac')
+    def icon = file('packaging/icon.icns')
+    dependsOn 'installDist'
+    inputs.files(input, icon)
+    outputs.dir(output)
+    doFirst { delete output }
+    commandLine "${System.getProperty('java.home')}/bin/jpackage", '--type', 'app-image',
+            '--name', 'SDKPerf GUI', '--app-version', project.version, '--icon', icon,
+            '--mac-package-identifier', 'com.solace.sdkperfgui',
+            '--input', input.get(), '--main-jar', 'server.jar', '--main-class', application.mainClass.get(),
+            '--add-modules', 'java.se,jdk.crypto.ec,jdk.httpserver,jdk.management,jdk.security.auth,jdk.unsupported',
+            // unlike the default options, this keeps bin/java, which runs the clients
+            '--jlink-options', '--strip-debug --no-man-pages --no-header-files',
+            '--dest', output.get().asFile
+}
+
+tasks.register('dmg', Exec) {
+    description = 'Builds a disk image with SDKPerf GUI.app to drag into Applications.'
+    def output = layout.buildDirectory.file("distributions/sdkperfgui-${project.version}-mac-${System.getProperty('os.arch')}.dmg")
+    dependsOn 'macApp'
+    inputs.dir(layout.buildDirectory.dir('mac'))
+    outputs.file(output)
+    // The shortcut to /Applications must stay in a temporary folder: in an output folder, Gradle would
+    // follow it and read every installed app.
+    commandLine 'sh', '-ec', '''
+        rm -rf "$1"; mkdir -p "$1"
+        cp -R "$2/SDKPerf GUI.app" "$1"
+        ln -s /Applications "$1/Applications"
+        hdiutil create -quiet -ov -format UDZO -volname "SDKPerf GUI" -srcfolder "$1" "$3"
+        rm -rf "$1"
+    ''', 'dmg', "$temporaryDir/image", layout.buildDirectory.dir('mac').get().asFile, output.get().asFile
+}

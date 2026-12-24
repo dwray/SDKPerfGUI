@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDKPerf GUI</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="options.js" defer></script>
+<script src="scenarios.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="band">
+<header class="top">
+  <img class="logo" src="logo-dark.svg" alt="Solace">
+  <h1>SDKPerf GUI</h1>
+  <div class="actions">
+    <button id="load" class="small">Load</button>
+    <button id="save" class="small">Save</button>
+    <a class="button small" href="guide.html" target="_blank">Help</a>
+    <button id="quit" class="small">Quit</button>
+  </div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+
+<nav id="scenarios" aria-label="Scenarios"></nav>
+<div id="intro">
+  <div>
+    <h2 id="scenario-title"></h2>
+    <p id="scenario-text"></p>
+  </div>
+  <div class="actions"></div>
+</div>
+</div>
+
+<p id="offline" class="banner" role="alert" hidden>SDKPerf GUI is not responding. If you quit it, you can close this page.</p>
+<div id="queues" class="banner" role="alert" hidden><span></span><div class="actions"><button id="retry-queues" class="small">Try Again</button><button id="ignore-queues" class="link">Dismiss</button></div></div>
+<div id="notice" class="banner" role="alert" hidden><span></span><button class="link">Dismiss</button></div>
+
+
+<main>
+  <section id="scenario" aria-label="Scenario" hidden>
+    <div id="flow" role="img"></div>
+    <div id="tries"></div>
+  </section>
+
+  <section class="shared" aria-label="Shared settings">
+    <dl id="shared"></dl>
+    <button id="edit-shared">Edit Shared Settings</button>
+  </section>
+
+  <section class="overview" aria-label="All clients">
+    <div class="chart-head">
+      <h2>Messages per Second</h2>
+      <ul class="legend">
+        <li><i class="key sent"></i>Sent <b id="sent-rate">0</b></li>
+        <li><i class="key received"></i>Received <b id="received-rate">0</b></li>
+      </ul>
+      <span class="muted">All clients, last 2 minutes</span>
+    </div>
+    <div id="chart" class="chart" tabindex="0" role="img" aria-label="Messages per second sent and received by all clients"></div>
+    <div class="panels">
+      <div id="depth" hidden>
+        <div class="chart-head"><h2>Messages Waiting</h2><ul class="legend"></ul></div>
+        <p class="muted"></p>
+        <div class="chart" tabindex="0" role="img" aria-label="Messages waiting in each queue"></div>
+      </div>
+      <div id="shares" hidden></div>
+    </div>
+  </section>
+
+  <section aria-label="Clients">
+    <div class="bar">
+      <h2>Clients <span id="running" class="muted"></span></h2>
+      <div id="client-actions" class="actions">
+        <button id="keep">Copy to My Clients</button>
+        <button id="add-publisher">Add Publisher</button>
+        <button id="add-subscriber">Add Subscriber</button>
+        <button id="remove-all">Remove All</button>
+        <span id="run-all" class="actions">
+          <button id="stop-all">Stop All</button>
+          <button id="start-all" class="primary">Start All</button>
+        </span>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+    <p id="empty" class="empty" hidden>Add a publisher or a subscriber to build your own test, or choose a scenario above to see one at work.</p>
+  </section>
+</main>
+
+<dialog id="settings" class="side">
+  <form method="dialog">
+    <div class="dialog-head"><h2></h2><button type="button" class="link" data-close>Cancel</button></div>
+    <p class="muted hint"></p>
+    <div class="fields"></div>
+    <details id="preview"><summary>SDKPerf command</summary><pre class="command" tabindex="0"></pre></details>
+    <p class="error" role="alert"></p>
+    <div class="dialog-foot"><button class="primary">Save Settings</button></div>
+  </form>
+</dialog>
+
+<dialog id="command" class="side wide">
+  <div class="dialog-head">
+    <h2></h2>
+    <button id="copy-command" class="small">Copy Command</button>
+    <button class="link" data-close>Close</button>
+  </div>
+  <p class="muted">This is what the app tells SDKPerf to do. To run it yourself, open a terminal in the folder of the SDKPerf download for this protocol. Press Ctrl-C to stop it and see the final results.</p>
+  <pre class="command" tabindex="0"></pre>
+  <ul class="muted"></ul>
+  <div class="meanings"><table><tbody></tbody></table></div>
+</dialog>
+
+<dialog id="log" class="side wide">
+  <div class="dialog-head">
+    <h2></h2>
+    <button class="link" id="copy-log">Copy Log</button>
+    <button class="link" data-close>Close</button>
+  </div>
+  <details id="results"><summary>Final results</summary><table><tbody></tbody></table></details>
+  <pre tabindex="0"></pre>
+</dialog>
+</body>
+</html>

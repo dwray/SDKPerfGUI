@@ -1,0 +1,6 @@
+def sdkperf = files({ fileTree(rootProject.sdkperfLib) { include '*.jar' } }) { builtBy rootProject.tasks.named('sdkperfLibs') }
+
+dependencies {
+    compileOnly sdkperf
+    testImplementation sdkperf
+}

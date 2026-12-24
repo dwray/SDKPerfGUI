@@ -1,0 +1,40 @@
+ext {
+    sdkperfVersion = '10.30.2'
+    sdkperfLib = layout.buildDirectory.dir('sdkperf-lib')
+}
+
+// SDKPerf is not in a public Maven repository. Download these three zips from
+// https://docs.solace.com/SDKPerf/SDKPerf.htm into vendor/.
+tasks.register('sdkperfLibs', Sync) {
+    description = 'Combines the jars from the SDKPerf zips into one folder.'
+    ['jcsmp', 'mqtt', 'rest'].each { api ->
+        def zip = file("vendor/sdkperf-${api}-${sdkperfVersion}.zip")
+        inputs.file(zip)
+        from({ zipTree(zip) }) {
+            include '**/lib/*.jar', '**/lib/optional/*.jar', '*/licenses.txt'
+            // the REST zip has an older copy than the other two
+            exclude '**/commons-codec-1.14.jar'
+            eachFile { path = name == 'licenses.txt' ? "licenses-${api}.txt" : name }
+        }
+    }
+    includeEmptyDirs = false
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    into sdkperfLib
+}
+
+subprojects {
+    version = '2.4.0'
+    apply plugin: 'java'
+    repositories { mavenCentral() }
+    dependencies {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 17
+        options.encoding = 'UTF-8'
+    }
+    // Main finds client.jar by name
+    tasks.withType(Jar).configureEach { archiveVersion = '' }
+    tasks.withType(Test).configureEach { useJUnitPlatform() }
+}

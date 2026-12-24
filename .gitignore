@@ -1,0 +1,5 @@
+# SDKPerf downloads and the licensed headline font: not ours to redistribute
+/vendor/
+.gradle/
+build/
+.DS_Store

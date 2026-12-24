@@ -1,0 +1,48 @@
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.product { font: 500 24px/30px "New Spirit", Figtree, sans-serif; }
+.hero { padding: 32px 32px 40px; }
+.hero h1 { font-size: 48px; line-height: 60px; letter-spacing: -.01em; max-width: 20ch; }
+.hero p { font-size: 18px; line-height: 24px; max-width: 60ch; margin-top: 12px; }
+
+.guide { max-width: 1440px; margin: 0 auto; padding: 40px 32px 80px; display: grid; grid-template-columns: 240px minmax(0, 860px); gap: 64px; }
+.guide nav ol { position: sticky; top: 24px; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.guide a { color: var(--link); }
+.guide a:hover { color: var(--link-hover); }
+.guide nav a { display: block; padding: 4px 0; color: var(--text); text-decoration: none; }
+.guide nav a:hover { text-decoration: underline; }
+.guide main { max-width: none; margin: 0; padding: 0; gap: 64px; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+section h2 { font-size: 32px; line-height: 40px; }
+section h3 { font-size: 24px; line-height: 30px; margin-top: 8px; }
+section p, .steps { max-width: 70ch; }
+.steps { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
+.steps li::marker { font-weight: 700; }
+b { font-weight: 600; }
+code { font: 14px/22px "Space Mono", monospace; background: var(--card); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
+
+figure { margin: 8px 0; }
+figure.narrow { max-width: 520px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; }
+figcaption { font: 14px/18px Figtree, sans-serif; color: var(--muted); margin-top: 8px; }
+
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 600; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 16px 10px 0; vertical-align: top; }
+td:first-child { font-weight: 600; width: 30%; }
+section dl { margin: 0; display: grid; grid-template-columns: 200px 1fr; }
+section dt, section dd { font: 16px/24px Figtree, sans-serif; color: var(--text); border-bottom: 1px solid var(--line); padding: 10px 16px 10px 0; }
+section dt { font-weight: 600; }
+
+@media (max-width: 960px) {
+  .guide { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .guide nav ol { position: static; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+@media (max-width: 639px) {
+  .hero, .guide { padding-left: 20px; padding-right: 20px; }
+  .hero h1 { font-size: 32px; line-height: 40px; }
+  section dl { grid-template-columns: 1fr; }
+  section dt { border: 0; padding-bottom: 0; }
+  section dd { padding-top: 0; }
+}
+@media print { .guide { display: block; } .guide nav { display: none; } figure { break-inside: avoid; } }

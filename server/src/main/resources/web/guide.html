@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDKPerf GUI Guide</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="band">
+<header class="top">
+  <img class="logo" src="logo-dark.svg" alt="Solace">
+  <p class="product">SDKPerf GUI</p>
+</header>
+<div class="hero">
+  <h1>Learn and Test Messaging with SDKPerf</h1>
+  <p>Run publishers and subscribers against a Solace broker, watch what happens, and see the SDKPerf command behind every client.</p>
+</div>
+</div>
+
+<div class="guide">
+<nav aria-label="Contents">
+  <ol>
+    <li><a href="#start">Get Started</a></li>
+    <li><a href="#page">Find Your Way Around</a></li>
+    <li><a href="#scenarios">Try the Scenarios</a></li>
+    <li><a href="#own">Build Your Own Test</a></li>
+    <li><a href="#queues">Use Queues</a></li>
+    <li><a href="#protocols">Use MQTT and REST</a></li>
+    <li><a href="#checks">Check Messages</a></li>
+    <li><a href="#latency">Measure Latency</a></li>
+    <li><a href="#command">See the SDKPerf Command</a></li>
+    <li><a href="#save">Save and Share</a></li>
+    <li><a href="#problems">Solve Problems</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="start">
+  <h2>Get Started</h2>
+  <p>You need a Solace broker that this computer can reach, and a username for it.</p>
+  <ol class="steps">
+    <li>Choose <b>Edit Shared Settings</b>. Enter the broker address, message VPN, username and password, then choose <b>Save Settings</b>. The address is a host and port, such as <code>localhost:55554</code>.</li>
+    <li>Choose <b>Publish and Subscribe</b> at the top of the page.</li>
+    <li>Choose <b>Start All</b>. Within a few seconds each client says <b>Running</b> and the lines in the picture turn green.</li>
+    <li>Choose <b>Stop All</b> when you have finished. Each client shows its final results.</li>
+  </ol>
+  <figure class="narrow">
+    <img src="guide-shared.webp" alt="The shared settings, with fields for the broker address, ports, message VPN, username and password" loading="lazy">
+    <figcaption>Every client uses the shared settings unless you give it its own.</figcaption>
+  </figure>
+</section>
+
+<section id="page">
+  <h2>Find Your Way Around</h2>
+  <figure>
+    <img src="guide-overview.webp" alt="The page with the Load Balancing scenario running: scenario buttons, a picture of the message flow, shared settings, a chart and client cards">
+    <figcaption>Load Balancing while it runs.</figcaption>
+  </figure>
+  <dl>
+    <dt>Scenario buttons</dt><dd><b>My Clients</b> holds your own test. The others are ready-made examples, and never change your clients.</dd>
+    <dt>Flow picture</dt><dd>Shows how messages travel from publishers, through topics and queues, to subscribers. A green line means both ends are running.</dd>
+    <dt>Things to try</dt><dd>Buttons that change the running scenario, with a note on what to look for.</dd>
+    <dt>Messages per Second</dt><dd>What all clients together sent and received over the last two minutes. Point at the chart to read a moment in time.</dd>
+    <dt>Messages Waiting</dt><dd>How many messages are in each queue. It needs the broker’s <a href="#depth">admin address</a>.</dd>
+    <dt>Share per Consumer</dt><dd>How the messages in a queue have been divided between its consumers.</dd>
+    <dt>Client cards</dt><dd>One for each client, with its state, counts and rates. <b>Log</b> shows everything SDKPerf prints, and <b>Command</b> shows how SDKPerf was started.</dd>
+  </dl>
+</section>
+
+<section id="scenarios">
+  <h2>Try the Scenarios</h2>
+  <p>Choose one, then <b>Start All</b>, then the buttons under the picture. Choosing a scenario again resets it. <b>Copy to My Clients</b> gives you a copy to change.</p>
+  <table>
+    <thead><tr><th>Scenario</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td>Publish and Subscribe</td><td>Topics, wildcards, and subscribers that come and go unnoticed</td></tr>
+      <tr><td>Queues on Topics</td><td>Several queues that each get their own copy of a message</td></tr>
+      <tr><td>Load Balancing</td><td>Workers that share the messages in one queue</td></tr>
+      <tr><td>Failover</td><td>A standby consumer that takes over and keeps messages in order</td></tr>
+      <tr><td>Guaranteed Delivery</td><td>Messages that wait while a subscriber is away</td></tr>
+      <tr><td>Slow Consumer</td><td>One subscriber that falls behind without holding up another</td></tr>
+      <tr><td>Request and Reply</td><td>A question sent to a topic, and an answer sent back</td></tr>
+      <tr><td>Mixed Protocols</td><td>MQTT, REST and Solace clients exchanging messages</td></tr>
+      <tr><td>MQTT Will</td><td>A message the broker sends when a device vanishes</td></tr>
+      <tr><td>Latency</td><td>How long a message takes to pass through the broker</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <img src="guide-catch-up.webp" alt="The charts during Guaranteed Delivery: while the receiver is stopped nothing is received and the messages waiting climb, then it returns and the queue empties" loading="lazy">
+    <figcaption>Guaranteed Delivery. The receiver stops, messages wait in the queue, and it catches up in a burst when it returns.</figcaption>
+  </figure>
+</section>
+
+<section id="own">
+  <h2>Build Your Own Test</h2>
+  <ol class="steps">
+    <li>Choose <b>My Clients</b>, then <b>Add Publisher</b> or <b>Add Subscriber</b>.</li>
+    <li>Pick a protocol. The form shows the options that apply to it.</li>
+    <li>Change what you need. Everything else follows the shared settings, and <b>Use Shared</b> undoes a change.</li>
+    <li>Add as many clients as you like, at any time. Each starts and stops separately. <b>Duplicate</b> is the quickest way to add several alike.</li>
+  </ol>
+  <figure class="narrow">
+    <img src="guide-add.webp" alt="The Add Publisher form with MQTT 5 chosen, and the matching SDKPerf command at the bottom" loading="lazy">
+    <figcaption>Adding an MQTT 5 publisher. The SDKPerf command at the bottom changes as you type.</figcaption>
+  </figure>
+  <h3>Set the Rate</h3>
+  <p><b>Messages per second</b> sets a steady rate. <b>Maximum rate</b> ignores it and sends as fast as SDKPerf, the network and the broker allow. A fixed number of messages is soon sent at that speed, so raise <b>Messages to send</b> or set <b>Stop after</b>.</p>
+  <h3>Start in the Right Order</h3>
+  <p><b>Start All</b> starts the subscribers first and waits until they are ready. If a queue subscriber fails, the publishers are not started, because their messages could be lost.</p>
+</section>
+
+<section id="queues">
+  <h2>Use Queues</h2>
+  <p>Publishers always send to topics. To receive through a queue, edit a subscriber and turn on <b>Receive from a queue</b>. The queue then subscribes to the topic, so publishers need to know nothing about it.</p>
+  <p>For messages that must not be lost, also set the publisher’s <b>Delivery</b> to <b>Persistent (guaranteed)</b>.</p>
+  <figure>
+    <img src="guide-flow.webp" alt="A publisher sends to the topic demo/jobs, the queue demo-workers subscribes to it, and three workers share the queue" loading="lazy">
+    <figcaption>One queue shared by three workers.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Setting</th><th>On</th><th>Off</th></tr></thead>
+    <tbody>
+      <tr><td>Create and remove queue</td><td>The app creates the queue, adds its topic subscription, and removes it afterwards</td><td>Uses a queue you have already set up on the broker, and leaves it as it is</td></tr>
+      <tr><td>Exclusive queue</td><td>One consumer receives and the others stand by</td><td>All consumers share the messages</td></tr>
+      <tr><td>Browse without consuming</td><td>Looks at messages and leaves them in the queue</td><td>Takes messages from the queue</td></tr>
+    </tbody>
+  </table>
+  <h3 id="depth">See How Many Messages Wait</h3>
+  <p>Queue depths come from the broker’s admin interface, which has its own address and login. In the shared settings, fill in <b>Admin address</b>, such as <code>http://localhost:8080</code>, with a username and password. A read-only user is enough, because the app only looks. The <b>Messages Waiting</b> graph then appears for any test that uses a queue on that broker.</p>
+  <p>The number is rarely zero while messages flow. A message counts until its consumer acknowledges it, and SDKPerf does that in batches about once a second. A line that stays low means the consumers keep up, and one that keeps rising means they do not.</p>
+  <h3>Clean Up</h3>
+  <p>A queue the app created stays while other clients need it, and goes once every client has stopped. If the broker cannot be reached at that moment, the page names the queue and offers <b>Try Again</b>.</p>
+</section>
+
+<section id="protocols">
+  <h2>Use MQTT and REST</h2>
+  <p>The broker has a separate port for each protocol. Set <b>MQTT port</b> and <b>REST port</b> in the shared settings. The usual ones are 1883 and 9000.</p>
+  <h3>MQTT</h3>
+  <p>Set the quality of service, clean session, retained messages and a will. MQTT 5 adds expiry times and limits. Topics use MQTT wildcards: <code>+</code> for one level and <code>#</code> for the rest.</p>
+  <p>A client with a will has a <b>Cut Off</b> button on its card. It breaks the connection without a goodbye, so the broker sends the will. <b>Stop</b> disconnects properly, so it does not.</p>
+  <figure>
+    <img src="guide-will.webp" alt="A sensor publishes to one topic, and its will goes to a second topic that an alarm subscribes to" loading="lazy">
+    <figcaption>The MQTT Will scenario. The alarm hears nothing unless the sensor is cut off.</figcaption>
+  </figure>
+  <p>Retained messages only work if retain is enabled on the broker, and often it is not.</p>
+  <h3>REST</h3>
+  <p>A REST publisher sends HTTP requests to the broker. A REST subscriber is the reverse: it listens on this computer and waits for the broker to call it. For that, the broker needs a REST delivery point that sends to the subscriber’s ports. <b>Answer with</b> lets it refuse some messages, to see how the broker copes.</p>
+</section>
+
+<section id="checks">
+  <h2>Check Messages</h2>
+  <p>Turn on <b>Check order and loss</b> for a publisher and its subscribers. The publisher numbers its messages, and each subscriber reports any that are missing, repeated or out of order while it runs. Many scenarios have this on already.</p>
+  <figure>
+    <img src="guide-checks.webp" alt="Two subscriber cards: the fast one says Checks Passed, and the slow one says Problems Found with thousands of messages missing" loading="lazy">
+    <figcaption>Slow Consumer after <b>Overwhelm It</b>. Direct messages are not kept for a subscriber that cannot keep up.</figcaption>
+  </figure>
+  <p>Consumers that share a queue each get only some of the messages, so their cards leave out the missing count.</p>
+</section>
+
+<section id="latency">
+  <h2>Measure Latency</h2>
+  <p>The simplest way is one client that is both publisher and subscriber, as in the Latency scenario. In your own client, set <b>Role</b> to <b>Publisher and subscriber</b>, then turn on <b>Measure latency</b> and <b>Averages and percentiles</b>. A histogram on the card shows how many messages took how long, and updates while the client runs. The average and 99th percentile appear when it stops.</p>
+  <p>SDKPerf leaves out the first seconds of a test, set by <b>Warm-up</b>, so the histogram takes a moment to appear.</p>
+  <figure class="narrow">
+    <img src="guide-latency.webp" alt="The Latency Test card after it has stopped, showing a histogram, the average and the 99th percentile latency" loading="lazy">
+    <figcaption>99 in 100 messages were at least as quick as the 99th percentile. The bar set apart on the right counts everything slower than the scale. 1,000 µs is 1 ms.</figcaption>
+  </figure>
+  <p>Set a rate rather than using the maximum. At full speed, latency mostly shows how long messages wait their turn.</p>
+</section>
+
+<section id="command">
+  <h2>See the SDKPerf Command</h2>
+  <p>SDKPerf is a command-line tool, and this app writes the commands for you. <b>Command</b> on any card shows the one it uses and explains each option. Passwords and tokens are hidden.</p>
+  <figure>
+    <img src="guide-command.webp" alt="The command for a worker, with an explanation of each option" loading="lazy">
+    <figcaption>The command for one of the Load Balancing workers.</figcaption>
+  </figure>
+  <p>To run it yourself, download <a href="https://docs.solace.com/SDKPerf/SDKPerf.htm">SDKPerf</a>, open a terminal in its folder, and paste the command. It suits Mac and Linux. On Windows, use the script that ends in <code>.bat</code>, and double quotes instead of single ones.</p>
+</section>
+
+<section id="save">
+  <h2>Save and Share</h2>
+  <p><b>Save</b> downloads the shared settings and the clients on show as a file, and <b>Load</b> opens one. Passwords and tokens are never saved, so the file is safe to pass on, but it does include the broker address and username.</p>
+  <p>The app does not save by itself. Use <b>Save</b> before you quit if you want to keep your clients.</p>
+</section>
+
+<section id="problems">
+  <h2>Solve Problems</h2>
+  <dl>
+    <dt>A client says Failed</dt><dd>Its card gives the broker’s reason. <b>Log</b> has the details.</dd>
+    <dt>It stays on Connecting</dt><dd>Check the broker address and port, and that the broker is running. MQTT and REST have their own ports.</dd>
+    <dt>Nothing is received</dt><dd>Check that the subscriber’s topic matches the publisher’s. Solace wildcards are <code>*</code> and <code>&gt;</code>, and MQTT’s are <code>+</code> and <code>#</code>.</dd>
+    <dt>Checks say Not Checked</dt><dd>Turn on <b>Check order and loss</b> for the publisher too.</dd>
+    <dt>A client will not stop</dt><dd>SDKPerf finishes the messages it holds first, which can take a while for a slow subscriber. <b>Force Stop</b> appears after a few seconds, but loses the final results.</dd>
+    <dt>The page has stopped responding</dt><dd>Open SDKPerf GUI again. It opens a new page, and the old one can be closed.</dd>
+  </dl>
+</section>
+</main>
+</div>
+</body>
+</html>
